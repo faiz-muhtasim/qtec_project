@@ -1,4 +1,4 @@
-const API = 'http://localhost:8000/api';
+const API = '/api';
 let token = localStorage.getItem('token');
 let currentUser = null;
 let searchTimer = null;
