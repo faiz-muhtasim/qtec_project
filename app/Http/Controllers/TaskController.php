@@ -14,7 +14,28 @@ class TaskController
     // GET /tasks
     public function index(Request $request): JsonResponse
     {
-        $tasks = Task::where('user_id', $request->user()->id)->get();
+        $query = Task::where('user_id', $request->user()->id);
+
+        // Search by title or description
+        if ($request->has('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('title', 'like', '%' . $request->search . '%')
+                ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by due date
+        if ($request->has('due_date')) {
+            $query->whereDate('due_date', $request->due_date);
+        }
+
+        $tasks = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(10);
+
         return TaskResource::collection($tasks)->response();
     }
 
