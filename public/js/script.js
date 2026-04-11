@@ -1,4 +1,4 @@
-const API = '/api';
+const API = 'https://qtecproject-production.up.railway.app/api';
 let token = localStorage.getItem('token');
 let currentUser = null;
 let searchTimer = null;
