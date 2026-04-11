@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            min-height: 100vh;
+        }
+
+        /* AUTH */
+        #auth-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-card h1 {
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: background 0.2s;
+        }
+
+        .auth-tab.active {
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+            background: #fff;
+            color: #1a1a1a;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #1a1a1a;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: #fff;
+            border-color: #1a1a1a;
+            width: 100%;
+        }
+
+        .btn-primary:hover { background: #333; }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .btn-danger { background: #fff; color: #c0392b; border-color: #e0e0e0; }
+        .btn-danger:hover { background: #fff0f0; }
+
+        .btn-success { background: #fff; color: #27ae60; border-color: #e0e0e0; }
+        .btn-success:hover { background: #f0fff4; }
+
+        .btn-edit { background: #fff; color: #2980b9; border-color: #e0e0e0; }
+        .btn-edit:hover { background: #f0f8ff; }
+
+        .error-msg {
+            background: #fff0f0;
+            color: #c0392b;
+            border: 1px solid #f5c6c6;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* APP */
+        #app-section { display: none; }
+
+        .navbar {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+        }
+
+        .navbar h2 { font-size: 16px; font-weight: 500; }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* FILTERS */
+        .filters {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filters .form-group {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        /* CREATE TASK */
+        .create-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .create-card h3 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .create-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .create-row .form-group { flex: 1; min-width: 140px; margin-bottom: 0; }
+
+        /* TASKS */
+        .tasks-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .tasks-header h3 { font-size: 15px; font-weight: 500; }
+
+        .task-count {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .task-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+        }
+
+        .task-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .task-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .task-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-pending { background: #fff8e1; color: #b8860b; }
+        .badge-in_progress { background: #e3f2fd; color: #1565c0; }
+        .badge-completed { background: #e8f5e9; color: #2e7d32; }
+
+        .task-date { font-size: 12px; color: #999; }
+
+        .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+        /* EDIT MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; }
+
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
+
+        /* PAGINATION */
+        .pagination {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .page-btn.active {
+            background: #1a1a1a;
+            color: #fff;
+            border-color: #1a1a1a;
+        }
+
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .loading { text-align: center; padding: 2rem; color: #999; font-size: 14px; }
+
+        .status-select {
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #fff;
+            color: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-section">
+    <div class="auth-card">
+        <h1>Task Manager</h1>
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+            <button class="auth-tab" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div id="auth-error" class="error-msg"></div>
+
+        <!-- Login Form -->
+        <div id="login-form">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" onclick="login()">Login</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" style="display:none">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="reg-name" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="reg-email" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="reg-confirm" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" onclick="register()">Register</button>
+        </div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app-section">
+    <nav class="navbar">
+        <h2>Task Manager</h2>
+        <div class="navbar-right">
+            <span class="user-badge" id="user-name"></span>
+            <button class="btn btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" id="search-input" placeholder="Search tasks..." oninput="debounceSearch()">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="status-filter" onchange="loadTasks(1)">
+                    <option value="">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="date-filter" onchange="loadTasks(1)">
+            </div>
+            <button class="btn btn-sm" onclick="clearFilters()">Clear</button>
+        </div>
+
+        <!-- Create Task -->
+        <div class="create-card">
+            <h3>New Task</h3>
+            <div id="create-error" class="error-msg"></div>
+            <div class="create-row">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="new-title" placeholder="Task title">
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="new-due-date">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:10px">
+                <label>Description</label>
+                <textarea id="new-description" rows="2" placeholder="Optional description"></textarea>
+            </div>
+            <div style="margin-top:10px">
+                <button class="btn btn-primary" style="width:auto" onclick="createTask()">Add Task</button>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="tasks-header">
+            <h3>Tasks</h3>
+            <span class="task-count" id="task-count"></span>
+        </div>
+
+        <div id="task-list" class="task-list">
+            <div class="loading">Loading...</div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+        <h3>Edit Task</h3>
+        <div id="edit-error" class="error-msg"></div>
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="edit-title">
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="edit-description" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="edit-due-date">
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select id="edit-status">
+                <option value="pending">Pending</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-sm btn-primary" style="width:auto" onclick="updateTask()">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000/api';
+let token = localStorage.getItem('token');
+let currentUser = null;
+let searchTimer = null;
+let currentPage = 1;
+let totalPages = 1;
+
+function getHeaders() {
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+
+function hideError(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+function switchTab(tab) {
+    document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+        t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    hideError('auth-error');
+}
+
+async function login() {
+    hideError('auth-error');
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return showError('auth-error', 'Please fill in all fields.');
+
+    try {
+        const res = await fetch(`${API}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('auth-error', data.message || 'Login failed.');
+        token = data.token;
+        currentUser = data.user;
+        localStorage.setItem('token', token);
+        showApp();
+    } catch (e) {
+        showError('auth-error', 'Could not connect to server.');
+    }
+}
+
+async function register() {
+    hideError('auth-error');
+    const name = document.getElementById('reg-name').value;
+    const email = document.getElementById('reg-email').value;
+    const password = document.getElementById('reg-password').value;
+    const password_confirmation = document.getElementById('reg-confirm').value;
+    if (!name || !email || !password) return showError('auth-error', 'Please fill in all fields.');
+    if (password !== password_confirmation) return showError('auth-error', 'Passwords do not match.');
+
+    try {
+        const res = await fetch(`${API}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password, password_confirmation })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            const msgs = data.errors ? Object.values(data.errors).flat().join(' ') : data.message;
+            return showError('auth-error', msgs || 'Registration failed.');
+        }
+        token = data.token;
+        currentUser = data.user;
+        localStorage.setItem('token', token);
+        showApp();
+    } catch (e) {
+        showError('auth-error', 'Could not connect to server.');
+    }
+}
+
+async function logout() {
+    try {
+        await fetch(`${API}/logout`, { method: 'POST', headers: getHeaders() });
+    } catch (e) {}
+    token = null;
+    currentUser = null;
+    localStorage.removeItem('token');
+    document.getElementById('app-section').style.display = 'none';
+    document.getElementById('auth-section').style.display = 'flex';
+}
+
+async function showApp() {
+    document.getElementById('auth-section').style.display = 'none';
+    document.getElementById('app-section').style.display = 'block';
+    if (currentUser) document.getElementById('user-name').textContent = currentUser.name;
+    loadTasks(1);
+}
+
+async function loadTasks(page = 1) {
+    currentPage = page;
+    const search = document.getElementById('search-input').value;
+    const status = document.getElementById('status-filter').value;
+    const due_date = document.getElementById('date-filter').value;
+
+    const params = new URLSearchParams({ page });
+    if (search) params.append('search', search);
+    if (status) params.append('status', status);
+    if (due_date) params.append('due_date', due_date);
+
+    document.getElementById('task-list').innerHTML = '<div class="loading">Loading...</div>';
+
+    try {
+        const res = await fetch(`${API}/tasks?${params}`, { headers: getHeaders() });
+        if (res.status === 401) return logout();
+        const data = await res.json();
+        totalPages = data.meta.last_page;
+        document.getElementById('task-count').textContent = `${data.meta.total} task${data.meta.total !== 1 ? 's' : ''}`;
+        renderTasks(data.data);
+        renderPagination(data.meta);
+    } catch (e) {
+        document.getElementById('task-list').innerHTML = '<div class="empty-state">Failed to load tasks.</div>';
+    }
+}
+
+function renderTasks(tasks) {
+    const list = document.getElementById('task-list');
+    if (!tasks.length) {
+        list.innerHTML = '<div class="empty-state">No tasks found.</div>';
+        return;
+    }
+    list.innerHTML = tasks.map(task => `
+        <div class="task-card" id="task-${task.id}">
+            <div class="task-card-top">
+                <div style="flex:1">
+                    <div class="task-title">${escHtml(task.title)}</div>
+                    ${task.description ? `<div class="task-desc">${escHtml(task.description)}</div>` : ''}
+                    <div class="task-meta">
+                        <span class="badge badge-${task.status}">${formatStatus(task.status)}</span>
+                        ${task.due_date ? `<span class="task-date">Due: ${task.due_date}</span>` : ''}
+                        <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
+                            <option value="pending" ${task.status==='pending'?'selected':''}>Pending</option>
+                            <option value="in_progress" ${task.status==='in_progress'?'selected':''}>In Progress</option>
+                            <option value="completed" ${task.status==='completed'?'selected':''}>Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-edit" onclick="openEdit(${task.id}, '${escAttr(task.title)}', '${escAttr(task.description||'')}', '${task.due_date||''}', '${task.status}')">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteTask(${task.id})">Delete</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderPagination(meta) {
+    const pg = document.getElementById('pagination');
+    if (meta.last_page <= 1) { pg.innerHTML = ''; return; }
+    let html = `<button class="page-btn" onclick="loadTasks(${meta.current_page - 1})" ${meta.current_page === 1 ? 'disabled' : ''}>&laquo; Prev</button>`;
+    for (let i = 1; i <= meta.last_page; i++) {
+        html += `<button class="page-btn ${i === meta.current_page ? 'active' : ''}" onclick="loadTasks(${i})">${i}</button>`;
+    }
+    html += `<button class="page-btn" onclick="loadTasks(${meta.current_page + 1})" ${meta.current_page === meta.last_page ? 'disabled' : ''}>Next &raquo;</button>`;
+    pg.innerHTML = html;
+}
+
+async function createTask() {
+    hideError('create-error');
+    const title = document.getElementById('new-title').value.trim();
+    const description = document.getElementById('new-description').value.trim();
+    const due_date = document.getElementById('new-due-date').value;
+    if (!title) return showError('create-error', 'Title is required.');
+
+    const body = { title };
+    if (description) body.description = description;
+    if (due_date) body.due_date = due_date;
+
+    try {
+        const res = await fetch(`${API}/tasks`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('create-error', data.message || 'Failed to create task.');
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-description').value = '';
+        document.getElementById('new-due-date').value = '';
+        loadTasks(1);
+    } catch (e) {
+        showError('create-error', 'Could not connect to server.');
+    }
+}
+
+function openEdit(id, title, description, due_date, status) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-title').value = title;
+    document.getElementById('edit-description').value = description;
+    document.getElementById('edit-due-date').value = due_date;
+    document.getElementById('edit-status').value = status;
+    hideError('edit-error');
+    document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+}
+
+async function updateTask() {
+    hideError('edit-error');
+    const id = document.getElementById('edit-id').value;
+    const title = document.getElementById('edit-title').value.trim();
+    const description = document.getElementById('edit-description').value.trim();
+    const due_date = document.getElementById('edit-due-date').value;
+    const status = document.getElementById('edit-status').value;
+    if (!title) return showError('edit-error', 'Title is required.');
+
+    try {
+        const res = await fetch(`${API}/tasks/${id}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify({ title, description, due_date, status })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError('edit-error', data.message || 'Failed to update task.');
+        closeModal();
+        loadTasks(currentPage);
+    } catch (e) {
+        showError('edit-error', 'Could not connect to server.');
+    }
+}
+
+async function updateStatus(id, status) {
+    try {
+        await fetch(`${API}/tasks/${id}/status`, {
+            method: 'PATCH',
+            headers: getHeaders(),
+            body: JSON.stringify({ status })
+        });
+        loadTasks(currentPage);
+    } catch (e) {}
+}
+
+async function deleteTask(id) {
+    if (!confirm('Delete this task?')) return;
+    try {
+        await fetch(`${API}/tasks/${id}`, { method: 'DELETE', headers: getHeaders() });
+        loadTasks(currentPage);
+    } catch (e) {}
+}
+
+function clearFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('status-filter').value = '';
+    document.getElementById('date-filter').value = '';
+    loadTasks(1);
+}
+
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadTasks(1), 400);
+}
+
+function formatStatus(s) {
+    return { pending: 'Pending', in_progress: 'In Progress', completed: 'Completed' }[s] || s;
+}
+
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escAttr(str) {
+    return String(str).replace(/'/g, "\\'").replace(/\n/g, ' ');
+}
+
+// Auto-login if token exists
+if (token) {
+    fetch(`${API}/user`, { headers: getHeaders() })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(user => { currentUser = user; showApp(); })
+        .catch(() => { localStorage.removeItem('token'); token = null; });
+} 
+</script>
+</body>
+</html>
